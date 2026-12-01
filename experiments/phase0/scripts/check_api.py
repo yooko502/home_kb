@@ -1,7 +1,6 @@
 from openai import OpenAI
 from phase0.cost import log_call
 from phase0.settings import DEEPSEEK_API_KEY, DEEPSEEK_MODEL
-from openai import OpenAI
 from phase0.settings import GEMINI_API_KEY, GEMINI_EMBEDDING_MODEL
 from google import genai
 import sys

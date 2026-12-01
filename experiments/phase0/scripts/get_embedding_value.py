@@ -1,7 +1,7 @@
 from phase0.settings import DATA
 from google import genai
 from phase0.settings import GEMINI_API_KEY, GEMINI_EMBEDDING_MODEL
-import psycopg
+from phase0.connect_db import connect_to_db
 
 def get_text() -> list[dict]:
     cached_doc = []
@@ -30,14 +30,14 @@ def call_gemini_embedding_api(text_pages: list[dict]):
     gemini_model = GEMINI_EMBEDDING_MODEL
 
     for page in text_pages:
-        content = page["content"]  # Assuming the content is stored as bytes in the database
+        content = page["content"]
         try:
             res = gemini.models.embed_content(
                 model=gemini_model,
                 contents=content,
                 config={
                     "task_type": "RETRIEVAL_DOCUMENT",   # 问题那边用 "RETRIEVAL_QUERY"
-                    "output_dimensionality": 768,        # ← 加上这一行
+                    "output_dimensionality": 768,        # 指定维度，phase0先用768
                 },
             )
         except Exception as e:
@@ -53,16 +53,6 @@ def call_gemini_embedding_api(text_pages: list[dict]):
         )
     conn.commit()
     cursor.close()
-
-def connect_to_db():
-    conn = psycopg.connect(
-        dbname="homekb",
-        user="homekb",
-        password="homekb",
-        host="localhost",
-        port="5432"
-    )
-    return conn
 
 def main():
     text_pages = get_text()
